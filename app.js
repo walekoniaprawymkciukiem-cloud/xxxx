@@ -49,6 +49,8 @@ function initApp() {
   initScratchCard();
   initStats();
   initMemoryGame();
+  initFlappyGame();
+  initCatchGame();
 }
 
 /* ---------------- 2. DYNAMICZNE POWITANIE ---------------- */
@@ -382,4 +384,275 @@ function initMemoryGame() {
 
   resetBtn.addEventListener("click", start);
   start();
+}
+
+/* ---------------- 9. MINI-GRA: FLAPPY TWARZ ---------------- */
+function initFlappyGame() {
+  const canvas = document.getElementById("flappy-canvas");
+  const ctx = canvas.getContext("2d");
+  const scoreEl = document.getElementById("flappy-score");
+  const bestEl = document.getElementById("flappy-best");
+  const btnZuzia = document.getElementById("flappy-pick-zuzia");
+  const btnKacper = document.getElementById("flappy-pick-kacper");
+
+  const BEST_KEY = "flappy_best_v1";
+  let best = parseInt(localStorage.getItem(BEST_KEY) || "0", 10);
+  bestEl.textContent = best;
+
+  const imgZuzia = new Image();
+  imgZuzia.src = "zdj/twarzuziamemory.jfif";
+  const imgKacper = new Image();
+  imgKacper.src = "zdj/twarzkacper1.jfif";
+  let currentImg = imgZuzia;
+
+  btnZuzia.addEventListener("click", () => {
+    currentImg = imgZuzia;
+    btnZuzia.classList.add("active-pick");
+    btnKacper.classList.remove("active-pick");
+  });
+  btnKacper.addEventListener("click", () => {
+    currentImg = imgKacper;
+    btnKacper.classList.add("active-pick");
+    btnZuzia.classList.remove("active-pick");
+  });
+
+  let state = "idle"; // idle | playing | over
+  let birdY = 200;
+  let birdV = 0;
+  let pipes = [];
+  let score = 0;
+  let frame = 0;
+
+  function reset() {
+    birdY = 200;
+    birdV = 0;
+    pipes = [];
+    score = 0;
+    frame = 0;
+    scoreEl.textContent = "0";
+  }
+
+  function flap() {
+    if (state === "idle" || state === "over") {
+      reset();
+      state = "playing";
+    }
+    birdV = -6.2;
+  }
+
+  canvas.addEventListener("mousedown", flap);
+  canvas.addEventListener("touchstart", (e) => { e.preventDefault(); flap(); }, { passive: false });
+  window.addEventListener("keydown", (e) => {
+    if (e.code === "Space" && document.activeElement.tagName !== "INPUT") {
+      e.preventDefault();
+      flap();
+    }
+  });
+
+  function loop() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    if (state === "playing") {
+      frame += 1;
+      birdV += 0.32;
+      birdY += birdV;
+
+      if (frame % 95 === 0) {
+        const gap = 125;
+        const topH = 50 + Math.random() * (canvas.height - gap - 100);
+        pipes.push({ x: canvas.width, topH, gap, passed: false });
+      }
+
+      pipes.forEach((p) => {
+        p.x -= 2.4;
+        if (!p.passed && p.x + 48 < 90) {
+          p.passed = true;
+          score += 1;
+          scoreEl.textContent = score;
+          if (score > best) {
+            best = score;
+            bestEl.textContent = best;
+            localStorage.setItem(BEST_KEY, String(best));
+          }
+        }
+      });
+      pipes = pipes.filter((p) => p.x + 52 > 0);
+
+      // Kolizje
+      const hitPipe = pipes.some(
+        (p) => 90 + 18 > p.x && 90 - 18 < p.x + 48 && (birdY - 18 < p.topH || birdY + 18 > p.topH + p.gap)
+      );
+      if (birdY - 18 < 0 || birdY + 18 > canvas.height || hitPipe) {
+        state = "over";
+      }
+    }
+
+    // Rysowanie rur
+    ctx.fillStyle = "#e86a92";
+    pipes.forEach((p) => {
+      ctx.fillRect(p.x, 0, 48, p.topH);
+      ctx.fillRect(p.x, p.topH + p.gap, 48, canvas.height - (p.topH + p.gap));
+    });
+
+    // Rysowanie twarzy w kółku
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(90, birdY, 20, 0, Math.PI * 2);
+    ctx.closePath();
+    ctx.clip();
+    if (currentImg.complete && currentImg.naturalWidth > 0) {
+      ctx.drawImage(currentImg, 70, birdY - 20, 40, 40);
+    } else {
+      ctx.fillStyle = "#f2c57c";
+      ctx.fill();
+    }
+    ctx.restore();
+
+    if (state !== "playing") {
+      ctx.fillStyle = "rgba(0,0,0,0.45)";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = "#f5eff7";
+      ctx.font = "600 18px Inter, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(
+        state === "over" ? `Koniec! Wynik: ${score} — kliknij, żeby zagrać` : "Kliknij lub Spacja, żeby wystartować",
+        canvas.width / 2,
+        canvas.height / 2
+      );
+    }
+
+    requestAnimationFrame(loop);
+  }
+
+  loop();
+}
+
+/* ---------------- 10. MINI-GRA: ŁAP TWARZE ---------------- */
+function initCatchGame() {
+  const canvas = document.getElementById("catch-canvas");
+  const ctx = canvas.getContext("2d");
+  const scoreEl = document.getElementById("catch-score");
+  const livesEl = document.getElementById("catch-lives");
+  const startBtn = document.getElementById("catch-start");
+
+  const faceSrcs = [
+    "zdj/twarzkacper1.jfif",
+    "zdj/twarzkacper2.jfif",
+    "zdj/twarzuziamemory.jfif",
+    "zdj/twarzzuziamemory2.jfif"
+  ];
+  const faceImgs = faceSrcs.map((src) => {
+    const img = new Image();
+    img.src = src;
+    return img;
+  });
+
+  let running = false;
+  let basketX = canvas.width / 2;
+  let items = [];
+  let score = 0;
+  let lives = 3;
+  let frame = 0;
+
+  function startGame() {
+    running = true;
+    items = [];
+    score = 0;
+    lives = 3;
+    frame = 0;
+    scoreEl.textContent = "0";
+    livesEl.textContent = "3";
+  }
+
+  startBtn.addEventListener("click", startGame);
+
+  function moveBasket(clientX) {
+    const rect = canvas.getBoundingClientRect();
+    const scaleX = canvas.width / rect.width;
+    basketX = Math.max(40, Math.min(canvas.width - 40, (clientX - rect.left) * scaleX));
+  }
+
+  canvas.addEventListener("mousemove", (e) => moveBasket(e.clientX));
+  canvas.addEventListener("touchmove", (e) => {
+    e.preventDefault();
+    moveBasket(e.touches[0].clientX);
+  }, { passive: false });
+
+  function loop() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    if (running) {
+      frame += 1;
+      if (frame % 48 === 0) {
+        items.push({
+          x: 24 + Math.random() * (canvas.width - 48),
+          y: -24,
+          speed: 2.2 + Math.min(3, score * 0.08),
+          img: faceImgs[Math.floor(Math.random() * faceImgs.length)]
+        });
+      }
+
+      for (let i = items.length - 1; i >= 0; i--) {
+        const it = items[i];
+        it.y += it.speed;
+
+        // Złapany
+        if (it.y + 18 >= canvas.height - 34 && Math.abs(it.x - basketX) < 46) {
+          score += 1;
+          scoreEl.textContent = score;
+          items.splice(i, 1);
+          continue;
+        }
+
+        // Spadł poza ekran
+        if (it.y - 18 > canvas.height) {
+          lives -= 1;
+          livesEl.textContent = Math.max(0, lives);
+          items.splice(i, 1);
+          if (lives <= 0) {
+            running = false;
+          }
+        }
+      }
+    }
+
+    // Spadające twarze
+    items.forEach((it) => {
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(it.x, it.y, 20, 0, Math.PI * 2);
+      ctx.closePath();
+      ctx.clip();
+      if (it.img.complete && it.img.naturalWidth > 0) {
+        ctx.drawImage(it.img, it.x - 20, it.y - 20, 40, 40);
+      } else {
+        ctx.fillStyle = "#e86a92";
+        ctx.fill();
+      }
+      ctx.restore();
+    });
+
+    // Koszyk
+    ctx.fillStyle = "#e86a92";
+    ctx.beginPath();
+    ctx.roundRect(basketX - 42, canvas.height - 28, 84, 14, 7);
+    ctx.fill();
+
+    if (!running) {
+      ctx.fillStyle = "rgba(0,0,0,0.45)";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = "#f5eff7";
+      ctx.font = "600 17px Inter, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(
+        lives <= 0 ? `Koniec gry! Wynik: ${score}` : "Kliknij 'Start / Od nowa', żeby zagrać",
+        canvas.width / 2,
+        canvas.height / 2
+      );
+    }
+
+    requestAnimationFrame(loop);
+  }
+
+  loop();
 }

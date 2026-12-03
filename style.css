@@ -514,6 +514,27 @@ body {
   font-weight: 600;
 }
 
+.game-box {
+  display: flex;
+  justify-content: center;
+}
+
+.game-box canvas {
+  width: 100%;
+  max-width: 420px;
+  aspect-ratio: 1;
+  background: linear-gradient(180deg, #1b1224 0%, #100b14 100%);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius);
+  touch-action: none;
+  cursor: pointer;
+}
+
+.btn-ghost.active-pick {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
 .footer {
   text-align: center;
   color: var(--muted);

@@ -136,6 +136,43 @@
       <p id="memory-win" class="memory-win hidden">Brawo! Wszystkie pary znalezione ♥</p>
     </section>
 
+    <!-- Mini-gra: Flappy Face -->
+    <section class="section">
+      <div class="memory-header">
+        <div>
+          <h2 class="section-title">Mini-gra: Flappy Twarz</h2>
+          <p class="section-sub">Kliknij lub naciśnij Spację, żeby lecieć. Wybierz postać:</p>
+        </div>
+        <div class="memory-meta">
+          <button id="flappy-pick-zuzia" class="btn-ghost active-pick" type="button">Zuzia</button>
+          <button id="flappy-pick-kacper" class="btn-ghost" type="button">Kacper</button>
+          <span>Wynik: <strong id="flappy-score">0</strong></span>
+          <span>Rekord: <strong id="flappy-best">0</strong></span>
+        </div>
+      </div>
+      <div class="game-box">
+        <canvas id="flappy-canvas" width="420" height="420"></canvas>
+      </div>
+    </section>
+
+    <!-- Mini-gra: Spadające twarze -->
+    <section class="section">
+      <div class="memory-header">
+        <div>
+          <h2 class="section-title">Mini-gra: Łap twarze</h2>
+          <p class="section-sub">Przesuwaj koszyk myszką lub palcem i łap spadające twarze.</p>
+        </div>
+        <div class="memory-meta">
+          <span>Wynik: <strong id="catch-score">0</strong></span>
+          <span>Życia: <strong id="catch-lives">3</strong></span>
+          <button id="catch-start" class="btn-ghost" type="button">Start / Od nowa</button>
+        </div>
+      </div>
+      <div class="game-box">
+        <canvas id="catch-canvas" width="420" height="420"></canvas>
+      </div>
+    </section>
+
     <footer class="footer">
       <p>Zrobione specjalnie dla Ciebie ♥</p>
     </footer>
