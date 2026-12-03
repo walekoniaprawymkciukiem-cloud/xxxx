@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dla Ciebie ♥</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;1,500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Ekran z tajnym hasłem -->
+  <div id="gate" class="gate">
+    <div class="gate-card">
+      <div class="gate-heart">♥</div>
+      <h1>Mała weryfikacja</h1>
+      <p class="gate-sub">Wpisz tajne hasło, żeby wejść dalej.</p>
+      <form id="gate-form" class="gate-form">
+        <input
+          id="gate-input"
+          type="text"
+          placeholder="Tajne hasło..."
+          autocomplete="off"
+          required
+        />
+        <button type="submit" class="btn-primary">Otwórz</button>
+      </form>
+      <p id="gate-error" class="gate-error" aria-live="polite"></p>
+      <p id="gate-hint" class="gate-hint"></p>
+    </div>
+  </div>
+
+  <!-- Główna treść -->
+  <main id="app" class="app hidden">
+    <header class="hero">
+      <p id="dynamic-greeting" class="greeting"></p>
+      <h1 class="hero-title">Nasze małe miejsce w sieci</h1>
+      <p class="hero-sub">Zebrane w jednym miejscu — tylko dla Ciebie.</p>
+
+      <!-- Muzyka: Petals - Hole (SoundCloud) -->
+      <div class="music-box">
+        <div class="music-label">🎵 Nasz kawałek: <strong>Hole — Petals</strong></div>
+        <iframe
+          width="100%"
+          height="120"
+          scrolling="no"
+          frameborder="no"
+          allow="autoplay"
+          src="https://w.soundcloud.com/player/?url=https%3A//soundcloud.com/holeofficial/petals&color=%23e86a92&auto_play=false&hide_related=true&show_comments=false&show_user=true&show_reposts=false&show_teaser=false"
+        ></iframe>
+      </div>
+    </header>
+
+    <!-- Licznik czasu razem + odliczanie -->
+    <section class="section">
+      <h2 class="section-title">Czas razem</h2>
+      <div class="timer-grid">
+        <div class="card timer-card">
+          <span class="card-kicker">Jesteśmy razem już</span>
+          <div id="together-timer" class="timer-digits">
+            <div><strong id="t-days">0</strong><span>dni</span></div>
+            <div><strong id="t-hours">00</strong><span>godz</span></div>
+            <div><strong id="t-mins">00</strong><span>min</span></div>
+            <div><strong id="t-secs">00</strong><span>sek</span></div>
+          </div>
+        </div>
+        <div class="card timer-card">
+          <span class="card-kicker" id="next-event-title">Odliczanie</span>
+          <div id="countdown-timer" class="timer-digits">
+            <div><strong id="c-days">0</strong><span>dni</span></div>
+            <div><strong id="c-hours">00</strong><span>godz</span></div>
+            <div><strong id="c-mins">00</strong><span>min</span></div>
+            <div><strong id="c-secs">00</strong><span>sek</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Generator komplementów -->
+    <section class="section">
+      <h2 class="section-title">Dlaczego Cię kocham</h2>
+      <div class="card compliment-card">
+        <p id="compliment-text" class="compliment-text">Kliknij przycisk poniżej, żeby wylosować powód.</p>
+        <div class="compliment-actions">
+          <button id="compliment-btn" class="btn-primary">Losuj powód ♥</button>
+          <span id="compliment-counter" class="muted"></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Kupony do odebrania -->
+    <section class="section">
+      <h2 class="section-title">Twoje kupony</h2>
+      <p class="section-sub">Kliknij kupon, żeby go odebrać — dostanę od razu powiadomienie.</p>
+      <div id="coupons-grid" class="coupons-grid"></div>
+    </section>
+
+    <!-- Zdrapka -->
+    <section class="section">
+      <h2 class="section-title">Zdrap niespodziankę</h2>
+      <p class="section-sub">Przeciągnij palcem lub myszką po karcie poniżej.</p>
+      <div class="scratch-wrapper">
+        <div class="scratch-reveal">
+          <span id="scratch-badge" class="scratch-badge"></span>
+          <h3 id="scratch-title"></h3>
+          <p id="scratch-text"></p>
+        </div>
+        <canvas id="scratch-canvas"></canvas>
+      </div>
+      <div class="scratch-footer">
+        <button id="scratch-reset" class="btn-ghost">Resetuj zdrapkę</button>
+      </div>
+    </section>
+
+    <!-- Nasze statystyki -->
+    <section class="section">
+      <h2 class="section-title">Nasze statystyki</h2>
+      <div id="stats-grid" class="stats-grid"></div>
+    </section>
+
+    <!-- Mini-gra Memory -->
+    <section class="section">
+      <div class="memory-header">
+        <div>
+          <h2 class="section-title">Mini-gra: Memory</h2>
+          <p class="section-sub">Znajdź wszystkie pary.</p>
+        </div>
+        <div class="memory-meta">
+          <span>Ruchy: <strong id="memory-moves">0</strong></span>
+          <button id="memory-reset" class="btn-ghost">Od nowa</button>
+        </div>
+      </div>
+      <div id="memory-grid" class="memory-grid"></div>
+      <p id="memory-win" class="memory-win hidden">Brawo! Wszystkie pary znalezione ♥</p>
+    </section>
+
+    <footer class="footer">
+      <p>Zrobione specjalnie dla Ciebie ♥</p>
+    </footer>
+  </main>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
