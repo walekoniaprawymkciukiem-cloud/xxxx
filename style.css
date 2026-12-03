@@ -535,6 +535,68 @@ body {
   color: var(--accent);
 }
 
+.secret-heart {
+  color: var(--accent);
+  cursor: pointer;
+  display: inline-block;
+  transition: transform 0.15s ease;
+  user-select: none;
+}
+
+.secret-heart:active {
+  transform: scale(1.35);
+}
+
+.secret-modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.72);
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  z-index: 9999;
+}
+
+.secret-modal-card {
+  max-width: 420px;
+  width: 100%;
+  background: var(--bg-soft);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius);
+  padding: 28px;
+  text-align: center;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+}
+
+.secret-modal-card h3 {
+  font-family: "Playfair Display", serif;
+  font-size: 1.5rem;
+  margin: 8px 0 10px;
+}
+
+.secret-modal-card p {
+  color: var(--muted);
+  margin-bottom: 20px;
+}
+
+.confetti-piece {
+  position: fixed;
+  top: -16px;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  z-index: 10000;
+  pointer-events: none;
+  animation: confetti-fall 2.6s linear forwards;
+}
+
+@keyframes confetti-fall {
+  to {
+    transform: translateY(105vh) rotate(720deg);
+    opacity: 0;
+  }
+}
+
 .footer {
   text-align: center;
   color: var(--muted);

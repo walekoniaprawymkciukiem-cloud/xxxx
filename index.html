@@ -174,8 +174,18 @@
     </section>
 
     <footer class="footer">
-      <p>Zrobione specjalnie dla Ciebie ♥</p>
+      <p>Zrobione specjalnie dla Ciebie <span id="secret-heart" class="secret-heart" title="♥">♥</span></p>
     </footer>
+
+    <!-- Ukryta wiadomość (Easter Egg) -->
+    <div id="secret-modal" class="secret-modal hidden">
+      <div class="secret-modal-card">
+        <span class="scratch-badge">TAJNA WIADOMOŚĆ ODBLOKOWANA</span>
+        <h3>Znalazłaś ukryty przycisk! ♥</h3>
+        <p>Nie musisz klikać w serduszka, żeby wiedzieć, że jesteś dla mnie najważniejsza. Kocham Cię najbardziej na świecie!</p>
+        <button id="secret-close" class="btn-primary" type="button">Zamknij</button>
+      </div>
+    </div>
   </main>
 
   <script src="data.js"></script>

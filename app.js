@@ -51,6 +51,7 @@ function initApp() {
   initMemoryGame();
   initFlappyGame();
   initCatchGame();
+  initEasterEggs();
 }
 
 /* ---------------- 2. DYNAMICZNE POWITANIE ---------------- */
@@ -527,6 +528,66 @@ function initFlappyGame() {
   loop();
 }
 
+/* ---------------- 11. EASTER EGGI ---------------- */
+function initEasterEggs() {
+  // 1. 5x kliknięcie w serduszko w stopce -> konfetti + tajna wiadomość
+  const heart = document.getElementById("secret-heart");
+  const modal = document.getElementById("secret-modal");
+  const closeBtn = document.getElementById("secret-close");
+  let clicks = 0;
+
+  heart.addEventListener("click", () => {
+    clicks += 1;
+    if (clicks >= 5) {
+      clicks = 0;
+      launchConfetti(70);
+      modal.classList.remove("hidden");
+    }
+  });
+
+  closeBtn.addEventListener("click", () => modal.classList.add("hidden"));
+  modal.addEventListener("click", (e) => {
+    if (e.target === modal) modal.classList.add("hidden");
+  });
+
+  // 2. Wpisanie "kocham" na klawiaturze -> deszcz konfetti
+  let buffer = "";
+  window.addEventListener("keydown", (e) => {
+    if (document.activeElement.tagName === "INPUT") return;
+    buffer = (buffer + e.key.toLowerCase()).slice(-6);
+    if (buffer === "kocham") {
+      buffer = "";
+      launchConfetti(50);
+    }
+  });
+
+  // 3. 3x kliknięcie w główny tytuł -> ukryty toast
+  const title = document.querySelector(".hero-title");
+  let titleClicks = 0;
+  title.addEventListener("click", () => {
+    titleClicks += 1;
+    if (titleClicks === 3) {
+      titleClicks = 0;
+      title.textContent = "Kocham Cię najbardziej ♥";
+      launchConfetti(35);
+    }
+  });
+}
+
+function launchConfetti(count) {
+  const colors = ["#e86a92", "#f2c57c", "#ffffff", "#ff8fab", "#c94b76"];
+  for (let i = 0; i < count; i++) {
+    const el = document.createElement("div");
+    el.className = "confetti-piece";
+    el.style.left = `${Math.random() * 100}vw`;
+    el.style.background = colors[Math.floor(Math.random() * colors.length)];
+    el.style.animationDuration = `${1.8 + Math.random() * 1.4}s`;
+    el.style.animationDelay = `${Math.random() * 0.3}s`;
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 3500);
+  }
+}
+
 /* ---------------- 10. MINI-GRA: ŁAP TWARZE ---------------- */
 function initCatchGame() {
   const canvas = document.getElementById("catch-canvas");
@@ -655,4 +716,64 @@ function initCatchGame() {
   }
 
   loop();
+}
+
+/* ---------------- 11. EASTER EGGI ---------------- */
+function initEasterEggs() {
+  // 1. 5x kliknięcie w serduszko w stopce -> konfetti + tajna wiadomość
+  const heart = document.getElementById("secret-heart");
+  const modal = document.getElementById("secret-modal");
+  const closeBtn = document.getElementById("secret-close");
+  let clicks = 0;
+
+  heart.addEventListener("click", () => {
+    clicks += 1;
+    if (clicks >= 5) {
+      clicks = 0;
+      launchConfetti(70);
+      modal.classList.remove("hidden");
+    }
+  });
+
+  closeBtn.addEventListener("click", () => modal.classList.add("hidden"));
+  modal.addEventListener("click", (e) => {
+    if (e.target === modal) modal.classList.add("hidden");
+  });
+
+  // 2. Wpisanie "kocham" na klawiaturze -> deszcz konfetti
+  let buffer = "";
+  window.addEventListener("keydown", (e) => {
+    if (document.activeElement.tagName === "INPUT") return;
+    buffer = (buffer + e.key.toLowerCase()).slice(-6);
+    if (buffer === "kocham") {
+      buffer = "";
+      launchConfetti(50);
+    }
+  });
+
+  // 3. 3x kliknięcie w główny tytuł -> ukryty toast
+  const title = document.querySelector(".hero-title");
+  let titleClicks = 0;
+  title.addEventListener("click", () => {
+    titleClicks += 1;
+    if (titleClicks === 3) {
+      titleClicks = 0;
+      title.textContent = "Kocham Cię najbardziej ♥";
+      launchConfetti(35);
+    }
+  });
+}
+
+function launchConfetti(count) {
+  const colors = ["#e86a92", "#f2c57c", "#ffffff", "#ff8fab", "#c94b76"];
+  for (let i = 0; i < count; i++) {
+    const el = document.createElement("div");
+    el.className = "confetti-piece";
+    el.style.left = `${Math.random() * 100}vw`;
+    el.style.background = colors[Math.floor(Math.random() * colors.length)];
+    el.style.animationDuration = `${1.8 + Math.random() * 1.4}s`;
+    el.style.animationDelay = `${Math.random() * 0.3}s`;
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 3500);
+  }
 }
