@@ -38,6 +38,10 @@ function initGate() {
 }
 
 function initApp() {
+  const sc = document.getElementById("sc-player");
+  if (sc && !sc.src && sc.dataset.src) {
+    sc.src = sc.dataset.src;
+  }
   initGreeting();
   initTimers();
   initCompliments();
@@ -163,7 +167,7 @@ function initCoupons() {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            content: `🎟️ **Odebrano kupon:** ${coupon.icon} **${coupon.title}**\n_${coupon.desc}_`
+            content: `@everyone 🎟️ **Odebrano kupon:** ${coupon.icon} **${coupon.title}**\n_${coupon.desc}_`
           })
         });
       } catch (err) {
@@ -175,7 +179,7 @@ function initCoupons() {
   render();
 }
 
-/* ---------------- 6. ZDRAPKA (CANVAS) ---------------- */
+/* ---------------- 6. ZDRAPKA (CANVAS + LIMIT 2 + DISCORD) ---------------- */
 function initScratchCard() {
   document.getElementById("scratch-badge").textContent = CONFIG.scratchSurprise.badge;
   document.getElementById("scratch-title").textContent = CONFIG.scratchSurprise.title;
@@ -185,9 +189,27 @@ function initScratchCard() {
   const ctx = canvas.getContext("2d");
   const resetBtn = document.getElementById("scratch-reset");
 
+  const MAX_SCRATCHES = 2;
+  const STORAGE_KEY = "scratch_used_count_v1";
+  let usedCount = parseInt(localStorage.getItem(STORAGE_KEY) || "0", 10);
   let isDrawing = false;
+  let revealedThisRound = false;
+
+  function updateResetBtn() {
+    const left = Math.max(0, MAX_SCRATCHES - usedCount);
+    if (left === 0) {
+      resetBtn.disabled = true;
+      resetBtn.textContent = "Limit zdrapek wykorzystany (2/2)";
+      resetBtn.style.opacity = "0.5";
+      resetBtn.style.cursor = "not-allowed";
+    } else {
+      resetBtn.disabled = false;
+      resetBtn.textContent = `Resetuj zdrapkę (pozostało: ${left}/${MAX_SCRATCHES})`;
+    }
+  }
 
   function setupCanvas() {
+    revealedThisRound = false;
     const rect = canvas.parentElement.getBoundingClientRect();
     canvas.width = rect.width;
     canvas.height = rect.height;
@@ -204,6 +226,7 @@ function initScratchCard() {
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.fillText("Zdrap tutaj ✨", canvas.width / 2, canvas.height / 2);
+    updateResetBtn();
   }
 
   function getPos(e) {
@@ -216,9 +239,28 @@ function initScratchCard() {
     };
   }
 
+  function onFirstScratch() {
+    if (revealedThisRound) return;
+    revealedThisRound = true;
+    usedCount += 1;
+    localStorage.setItem(STORAGE_KEY, String(usedCount));
+    updateResetBtn();
+
+    if (CONFIG.discordWebhookUrl) {
+      fetch(CONFIG.discordWebhookUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          content: `@everyone 🪙 **Zdrapano zdrapkę!** (${usedCount}/${MAX_SCRATCHES})\n🎁 **${CONFIG.scratchSurprise.title}**`
+        })
+      }).catch((err) => console.error("Błąd wysyłki zdrapki na Discorda:", err));
+    }
+  }
+
   function scratch(e) {
     if (!isDrawing) return;
     e.preventDefault();
+    onFirstScratch();
     const { x, y } = getPos(e);
     ctx.globalCompositeOperation = "destination-out";
     ctx.beginPath();
@@ -234,7 +276,12 @@ function initScratchCard() {
   canvas.addEventListener("touchmove", scratch, { passive: false });
   window.addEventListener("touchend", () => { isDrawing = false; });
 
-  resetBtn.addEventListener("click", setupCanvas);
+  resetBtn.addEventListener("click", () => {
+    if (usedCount < MAX_SCRATCHES) {
+      setupCanvas();
+    }
+  });
+
   setupCanvas();
 }
 

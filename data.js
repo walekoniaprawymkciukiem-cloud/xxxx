@@ -111,13 +111,13 @@ const CONFIG = {
     { value: "∞", label: "Wspólnych żartów", note: "Nikt inny by ich nie zrozumiał" }
   ],
 
-  // Karty do gry Memory — możesz podmienić emoji na ścieżki do zdjęć np. "img/1.jpg"
+  // Karty do gry Memory — wasze zdjęcia z folderu zdj/
   memoryCards: [
-    { type: "emoji", value: "🌹", label: "Róża" },
-    { type: "emoji", value: "☕", label: "Kawa" },
-    { type: "emoji", value: "✈️", label: "Podróż" },
-    { type: "emoji", value: "🎧", label: "Muzyka" },
-    { type: "emoji", value: "🍕", label: "Pizza" },
-    { type: "emoji", value: "🌙", label: "Noc" }
+    { type: "image", value: "zdj/myobojememory.jfif", label: "My oboje" },
+    { type: "image", value: "zdj/twarzkacpermemory.jfif", label: "Kacper" },
+    { type: "image", value: "zdj/twarzkacpermemory2.jfif", label: "Kacper 2" },
+    { type: "image", value: "zdj/twarzuziamemory.jfif", label: "Zuzia" },
+    { type: "image", value: "zdj/twarzzuziamemory.jfif", label: "Zuzia 2" },
+    { type: "image", value: "zdj/cialojamemory.jfif", label: "Razem" }
   ]
 };
