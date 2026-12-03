@@ -51,6 +51,7 @@ function initApp() {
   initMemoryGame();
   initFlappyGame();
   initCatchGame();
+  initBucketList();
   initEasterEggs();
 }
 
@@ -588,6 +589,58 @@ function launchConfetti(count) {
   }
 }
 
+/* ---------------- 12. WSPÓLNA BUCKET LIST ---------------- */
+function initBucketList() {
+  const listEl = document.getElementById("bucket-list");
+  const form = document.getElementById("bucket-form");
+  const input = document.getElementById("bucket-input");
+  const STORAGE_KEY = "bucket_list_v1";
+
+  let items = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+  if (!items) {
+    items = CONFIG.bucketList.map((text) => ({ text, done: false }));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+  }
+
+  function save() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+  }
+
+  function render() {
+    listEl.innerHTML = "";
+    items.forEach((item, idx) => {
+      const li = document.createElement("li");
+      li.className = `bucket-item ${item.done ? "done" : ""}`;
+      li.innerHTML = `
+        <input type="checkbox" ${item.done ? "checked" : ""} />
+        <span>${item.text}</span>
+      `;
+      li.addEventListener("click", (e) => {
+        if (e.target.tagName !== "INPUT") {
+          item.done = !item.done;
+        } else {
+          item.done = e.target.checked;
+        }
+        save();
+        render();
+      });
+      listEl.appendChild(li);
+    });
+  }
+
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const val = input.value.trim();
+    if (!val) return;
+    items.unshift({ text: val, done: false });
+    input.value = "";
+    save();
+    render();
+  });
+
+  render();
+}
+
 /* ---------------- 10. MINI-GRA: ŁAP TWARZE ---------------- */
 function initCatchGame() {
   const canvas = document.getElementById("catch-canvas");
@@ -776,4 +829,56 @@ function launchConfetti(count) {
     document.body.appendChild(el);
     setTimeout(() => el.remove(), 3500);
   }
+}
+
+/* ---------------- 12. WSPÓLNA BUCKET LIST ---------------- */
+function initBucketList() {
+  const listEl = document.getElementById("bucket-list");
+  const form = document.getElementById("bucket-form");
+  const input = document.getElementById("bucket-input");
+  const STORAGE_KEY = "bucket_list_v1";
+
+  let items = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+  if (!items) {
+    items = CONFIG.bucketList.map((text) => ({ text, done: false }));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+  }
+
+  function save() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+  }
+
+  function render() {
+    listEl.innerHTML = "";
+    items.forEach((item, idx) => {
+      const li = document.createElement("li");
+      li.className = `bucket-item ${item.done ? "done" : ""}`;
+      li.innerHTML = `
+        <input type="checkbox" ${item.done ? "checked" : ""} />
+        <span>${item.text}</span>
+      `;
+      li.addEventListener("click", (e) => {
+        if (e.target.tagName !== "INPUT") {
+          item.done = !item.done;
+        } else {
+          item.done = e.target.checked;
+        }
+        save();
+        render();
+      });
+      listEl.appendChild(li);
+    });
+  }
+
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const val = input.value.trim();
+    if (!val) return;
+    items.unshift({ text: val, done: false });
+    input.value = "";
+    save();
+    render();
+  });
+
+  render();
 }

@@ -119,5 +119,15 @@ const CONFIG = {
     { type: "image", value: "zdj/twarzuziamemory.jfif", label: "Zuzia" },
     { type: "image", value: "zdj/twarzzuziamemory.jfif", label: "Zuzia 2" },
     { type: "image", value: "zdj/cialojamemory.jfif", label: "Razem" }
+  ],
+
+  // Wspólna Bucket List
+  bucketList: [
+    "Obejrzeć razem zachód słońca na plaży",
+    "Zrobić spontaniczny wyjazd bez planu",
+    "Ugotować coś od zera razem (i nic nie spalić)",
+    "Nocny maraton filmowy pod kocem",
+    "Zrobić sobie wspólną sesję zdjęciową",
+    "Pojechać razem w góry na weekend"
   ]
 };
